@@ -1,0 +1,13 @@
+import { Router } from "express";
+import * as c from "./product.controller";
+import { asyncHandler } from "../../utils/asyncHandler";
+import { authenticate, authorize } from "../../middleware/auth.middleware";
+import { validate } from "../../middleware/validate.middleware";
+import { createProductSchema } from "./product.validator";
+const r = Router();
+r.get("/", asyncHandler(c.list));
+r.get("/:slug", asyncHandler(c.detail));
+r.post("/", authenticate, authorize("vendor", "admin"), validate(createProductSchema), asyncHandler(c.create));
+r.patch("/:id", authenticate, authorize("vendor", "admin"), asyncHandler(c.update));
+r.delete("/:id", authenticate, authorize("vendor", "admin"), asyncHandler(c.remove));
+export default r;

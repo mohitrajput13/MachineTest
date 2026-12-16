@@ -1,0 +1,38 @@
+@base = http://localhost:4000/api
+@token = paste_access_token_here
+
+### Register vendor
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{"name":"Demo Vendor","email":"vendor@example.com","password":"StrongPassword!123","role":"vendor"}
+
+### Register customer
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{"name":"Demo Customer","email":"customer@example.com","password":"StrongPassword!123","role":"customer"}
+
+### Login
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{"email":"vendor@example.com","password":"StrongPassword!123"}
+
+### Create product (vendor token)
+POST {{base}}/products
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"title":"Demo Product","basePrice":100,"stock":5,"sku":"DEMO-001","tags":["demo"],"status":"active"}
+
+### Browse products
+GET {{base}}/products?limit=20
+
+### Checkout (customer token)
+POST {{base}}/orders
+Authorization: Bearer {{token}}
+Idempotency-Key: checkout-demo-001
+Content-Type: application/json
+
+{"items":[{"productId":"REPLACE_PRODUCT_ID","quantity":1}]}

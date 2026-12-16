@@ -1,0 +1,12 @@
+import { Router } from "express";
+import * as controller from "./auth.controller";
+import { asyncHandler } from "../../utils/asyncHandler";
+import { validate } from "../../middleware/validate.middleware";
+import { registerSchema, loginSchema } from "./auth.validator";
+import { authenticate } from "../../middleware/auth.middleware";
+const router = Router();
+router.post("/register", validate(registerSchema), asyncHandler(controller.register));
+router.post("/login", validate(loginSchema), asyncHandler(controller.login));
+router.post("/refresh", asyncHandler(controller.refresh));
+router.post("/logout", authenticate, asyncHandler(controller.logout));
+export default router;

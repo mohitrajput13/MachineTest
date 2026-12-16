@@ -1,0 +1,14 @@
+import { Router } from "express";
+import * as c from "./order.controller";
+import { asyncHandler } from "../../utils/asyncHandler";
+import { authenticate, authorize } from "../../middleware/auth.middleware";
+import { validate } from "../../middleware/validate.middleware";
+import { checkoutSchema, statusSchema } from "./order.validator";
+const r = Router();
+r.post("/webhooks/payment-simulation", asyncHandler(c.simulatePaymentWebhook));
+r.use(authenticate);
+r.post("/", authorize("customer"), validate(checkoutSchema), asyncHandler(c.checkout));
+r.get("/my", authorize("customer", "admin"), asyncHandler(c.myOrders));
+r.get("/vendor", authorize("vendor", "admin"), asyncHandler(c.vendorOrders));
+r.patch("/:subOrderId/status", authorize("vendor", "admin"), validate(statusSchema), asyncHandler(c.updateStatus));
+export default r;
